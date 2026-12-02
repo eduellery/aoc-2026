@@ -1,0 +1,4 @@
+return {
+  _all = { lpath = "src/?.lua;lib/?.lua" },
+  default = { verbose = true },
+}
