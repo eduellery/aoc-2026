@@ -1,4 +1,7 @@
 return {
-  _all = { lpath = "src/?.lua;lib/?.lua" },
+  _all = {
+    lpath = "src/?.lua",
+    helper = "spec/helper.lua",
+  },
   default = { verbose = true },
 }
