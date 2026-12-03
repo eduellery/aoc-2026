@@ -18,9 +18,6 @@ function M.part2(raw)
     count[v] = (count[v] or 0) + 1
   end
   local bottom = helper.bottom_keys(count, 3)
-  for _, x in ipairs(bottom) do
-    print(x)
-  end
   return helper.product(bottom)
 end
 
