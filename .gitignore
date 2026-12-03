@@ -1,3 +1,6 @@
+# Don't commit inputs
+inputs/
+
 # Compiled Lua sources
 luac.out
 
