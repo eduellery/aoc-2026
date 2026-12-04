@@ -21,7 +21,25 @@ function M.part1(raw)
   return total_distance
 end
 
+local function long_distance(origin, dest, count, total_distance)
+  if count[dest] then
+    total_distance = total_distance + distance(origin, dest)
+    return dest, total_distance + ((count[dest] - 1) * 6)
+  end
+  return origin, total_distance
+end
+
 function M.part2(raw)
+  local count = {}
+  for v in input.chars(raw) do
+    count[v] = (count[v] or 0) + 1
+  end
+  local total_distance = 0
+  local position = 'r'
+  for _, p in ipairs({'r','v','b','g','y','o'}) do
+    position, total_distance = long_distance(position, p, count, total_distance)
+  end
+  return total_distance
 end
 
 return M
