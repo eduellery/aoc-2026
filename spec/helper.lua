@@ -3,3 +3,9 @@ function example(day)
   local s = f:read("a"); f:close()
   return s
 end
+
+function example_file(day_as_string)
+  local f = assert(io.open(("examples/" .. day_as_string .. ".txt"), "r"))
+  local s = f:read("a"); f:close()
+  return s
+end
