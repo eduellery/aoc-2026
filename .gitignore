@@ -1,6 +1,9 @@
 # Don't commit inputs
 inputs/
 
+# Don't commit my session
+.aocsession
+
 # Compiled Lua sources
 luac.out
 
