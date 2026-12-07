@@ -1,31 +1,26 @@
 local M = {}
 
-function M.top_keys(t, n)
+local function sorted_keys(t, n, before)
   local keys = {}
   for k in pairs(t) do keys[#keys + 1] = k end
 
-  table.sort(keys, function(a, b) return t[a] > t[b] end)
+  table.sort(keys, function(a, b)
+    if t[a] ~= t[b] then return before(t[a], t[b]) end
+    return tostring(a) < tostring(b)   -- deterministic ties
+  end)
 
   local out = {}
   for i = 1, math.min(n, #keys) do out[i] = keys[i] end
   return out
 end
 
-function M.bottom_keys(t, n)
-  local keys = {}
-  for k in pairs(t) do keys[#keys + 1] = k end
-
-  table.sort(keys, function(a, b) return t[a] < t[b] end)
-
-  local out = {}
-  for i = 1, math.min(n, #keys) do out[i] = keys[i] end
-  return out
-end
+function M.top_keys(t, n)    return sorted_keys(t, n, function(x, y) return x > y end) end
+function M.bottom_keys(t, n) return sorted_keys(t, n, function(x, y) return x < y end) end
 
 function M.product(list)
   local result = 1
   for _, v in ipairs(list) do
-    result = result * v
+    result = result * assert(tonumber(v), "not a number: " .. tostring(v))
   end
   return result
 end

@@ -5,7 +5,7 @@ function M.split_line(raw)
 end
 
 function M.chars(raw)
-  return (raw:gsub("%s+$", "")):gmatch(".")
+  return (raw:gsub("[\r\n]+$", "")):gmatch(".")
 end
 
 return M
