@@ -2,44 +2,39 @@ local input = require("lib.input")
 
 local M = {}
 
-local distances = { ['r'] = 0, ['o'] = 1, ['y'] = 2, ['g'] = 3, ['b'] = 4, ['v'] = 5 }
+local START = "r"
+local ORDER = { "r", "v", "b", "g", "y", "o" }
+local distances = { r = 0, o = 1, y = 2, g = 3, b = 4, v = 5 }
 
+-- Steps from colour a to b on the 6-colour wheel; staying on the same colour costs a full lap (6).
 local function distance(a, b)
-  if a ~= b then
-    return (distances[b] - distances[a] + 6) % 6
-  end
-  return 6
+  assert(distances[b], "unknown colour: " .. tostring(b))
+  return (distances[b] - distances[a] - 1) % 6 + 1
 end
 
 function M.part1(raw)
-  local total_distance = 0
-  local origin = 'r'
+  local total, origin = 0, START
   for dest in input.chars(raw) do
-    total_distance = total_distance + distance(origin, dest)
+    total = total + distance(origin, dest)
     origin = dest
   end
-  return total_distance
-end
-
-local function long_distance(origin, dest, count, total_distance)
-  if count[dest] then
-    total_distance = total_distance + distance(origin, dest)
-    return dest, total_distance + ((count[dest] - 1) * 6)
-  end
-  return origin, total_distance
+  return total
 end
 
 function M.part2(raw)
   local count = {}
-  for v in input.chars(raw) do
-    count[v] = (count[v] or 0) + 1
+  for colour in input.chars(raw) do
+    count[colour] = (count[colour] or 0) + 1
   end
-  local total_distance = 0
-  local position = 'r'
-  for _, p in ipairs({'r','v','b','g','y','o'}) do
-    position, total_distance = long_distance(position, p, count, total_distance)
+
+  local total, position = 0, START
+  for _, colour in ipairs(ORDER) do
+    if count[colour] then
+      total = total + distance(position, colour) + (count[colour] - 1) * 6
+      position = colour
+    end
   end
-  return total_distance
+  return total
 end
 
 return M
