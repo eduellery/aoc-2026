@@ -1,17 +1,20 @@
 local day = require("day03")
 
+local variants = { "a", "b", "c", "d" }
+
+local function check(part, name, file, expected)
+  it(("%s - %s - %s"):format(part, name, file), function()
+    assert.are.equal(expected, day[part](example_file(file)))
+  end)
+end
+
 describe("day 03", function()
-  local samples = {"a", "b", "c", "d"}
-  for _, i in pairs(samples) do
-    it("day 03 - part 1 - 1 square - " .. i, function () assert.are.equal(1, day.part1(example_file("03_1_" .. i))) end)
+  for _, v in ipairs(variants) do
+    check("part1", "1 square", "03_1_" .. v, 1)
+    check("part1", "2 squares", "03_2_" .. v, 2)
+    check("part2", "1 square", "03_1r_" .. v, 1)
   end
-  for _, i in pairs(samples) do
-    it("day 03 - part 1 - 2 squares - " .. i, function () assert.are.equal(2, day.part1(example_file("03_2_" .. i))) end)
-  end
-  it("day 03 - part 1 - 5 squares", function () assert.are.equal(5, day.part1(example_file("03_5"))) end)
-  it("day 03 - part 1 - 30 squares", function () assert.are.equal(30, day.part1(example_file("03_full"))) end)
-  for _, i in pairs(samples) do
-    it("day 03 - part 2 - 1 square - " .. i, function () assert.are.equal(1, day.part2(example_file("03_1r_" .. i))) end)
-  end
-  it("day 03 - part 2 - 196 squares", function () assert.are.equal(196, day.part2(example_file("03_full_rotated"))) end)
+  check("part1", "5 squares", "03_5", 5)
+  check("part1", "30 squares", "03_full", 30)
+  check("part2", "196 squares", "03_full_rotated", 196)
 end)
