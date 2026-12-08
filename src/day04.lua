@@ -2,36 +2,40 @@ local input = require("lib.input")
 
 local M = {}
 
+-- True if the line is a repetition of a block of length s; '?' matches anything.
+local function has_period(line, s)
+  local seen = {}
+  for i = 1, #line do
+    local c = line:sub(i, i)
+    if c ~= "?" then
+      local slot = (i - 1) % s
+      if seen[slot] == nil then
+        seen[slot] = c
+      elseif seen[slot] ~= c then
+        return false
+      end
+    end
+  end
+  return true
+end
+
+local function score_line(line)
+  for s = 1, #line do
+    if has_period(line, s) then return s end
+  end
+  return 0
+end
+
 function M.part1(raw)
   local score = 0
-  for l in input.split_line(raw) do
-    local length = #l
-    for s = 1, length do
-      local i = 0
-      local d = {}
-      for c in input.chars(l) do
-        if c == '?' or c == d[i % s] then elseif d[i % s] == nil then
-          d[i % s] = c
-        else
-          goto next
-        end
-        i = i + 1
-      end
-      score = score + s
-      goto outside
-      ::next::
-    end
-    ::outside::
+  for line in input.split_line(raw) do
+    score = score + score_line(line)
   end
   return score
 end
 
 function M.part2(raw)
-  local single_line = ""
-  for l in input.split_line(raw) do
-    single_line = single_line .. l
-  end
-  return M.part1(single_line)
+  return score_line((raw:gsub("[\r\n]+", "")))
 end
 
 return M
