@@ -2,33 +2,25 @@ local input = require("lib.input")
 
 local M = {}
 
-local function get_matrix(raw)
-  local matrix = {}
-  local i = 0
-  for l in input.split_line(raw) do
-    i = i + 1
-    matrix[i] = {}
-    local j = 0
-    for c in input.chars(l) do
-      j = j + 1
-      matrix[i][j] = c
-    end
-  end
-  return matrix
+local function is_square(matrix, i, j, a, delta, shift)
+  return matrix[a][j - shift] == "#"
+    and matrix[i + shift][j + delta] == "#"
+    and matrix[a + shift][j + delta - shift] == "#"
 end
 
 local function count_squares(matrix, rotated)
-  local squares = 0
   local size = #matrix
-  local maxshift = rotated and math.huge or 0
-  for i = 1, size-1 do
-    for j = 1, size-1 do
-      if matrix[i][j] == '#' then
-        local delta = 0
-        for a = i+1, size do
-          delta = delta + 1
-          for shift = 0, math.min(size - i - delta, j - 1, maxshift) do
-            if matrix[a][j-shift] == '#' and matrix[i+shift][j+delta] == '#' and matrix[a+shift][j+delta-shift] == '#' then
+  assert(size == 0 or #matrix[1] == size, "grid must be square")
+
+  local max_shift = rotated and math.huge or 0
+  local squares = 0
+  for i = 1, size - 1 do
+    for j = 1, size - 1 do
+      if matrix[i][j] == "#" then
+        for delta = 1, size - i do
+          local a = i + delta
+          for shift = 0, math.min(size - i - delta, j - 1, max_shift) do
+            if is_square(matrix, i, j, a, delta, shift) then
               squares = squares + 1
             end
           end
@@ -40,13 +32,11 @@ local function count_squares(matrix, rotated)
 end
 
 function M.part1(raw)
-  local matrix = get_matrix(raw)
-  return count_squares(matrix)
+  return count_squares(input.grid(raw), false)
 end
 
 function M.part2(raw)
-  local matrix = get_matrix(raw)
-  return count_squares(matrix, "rotate")
+  return count_squares(input.grid(raw), true)
 end
 
 return M
