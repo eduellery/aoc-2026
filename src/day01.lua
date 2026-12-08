@@ -3,22 +3,20 @@ local helper = require("lib.helper")
 
 local M = {}
 
-function M.part1(raw)
+local function count_lines(raw)
   local count = {}
-  for v in input.split_line(raw) do
-    count[v] = (count[v] or 0) + 1
+  for line in input.split_line(raw) do
+    count[line] = (count[line] or 0) + 1
   end
-  local top = helper.top_keys(count, 3)
-  return helper.product(top)
+  return count
+end
+
+function M.part1(raw)
+  return helper.product(helper.top_keys(count_lines(raw), 3))
 end
 
 function M.part2(raw)
-  local count = {}
-  for v in input.split_line(raw) do
-    count[v] = (count[v] or 0) + 1
-  end
-  local bottom = helper.bottom_keys(count, 3)
-  return helper.product(bottom)
+  return helper.product(helper.bottom_keys(count_lines(raw), 3))
 end
 
 return M
