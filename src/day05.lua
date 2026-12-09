@@ -1,7 +1,6 @@
 local M = {}
 
 local START = "0"   -- the calculator display before any button is pressed
-local PRESSES = 3
 
 -- Displays are kept as digit strings, so "09" must collapse to "9".
 local function strip_leading_zeros(display)
@@ -10,22 +9,36 @@ end
 
 -- Turns a button label into a function: current display -> new display.
 local function parse_button(label)
+
+  -- append number (can overflow)
   if label:match("^%d+$") then
-    return function(display) return strip_leading_zeros(display .. label) end
+    return function(display)
+      local result = strip_leading_zeros(display .. label)
+      return string.len(result) > 4 and display or result
+    end
   end
 
+  -- mult (can overflow)
   local factor = label:match("^%*(%d+)$")
   if factor then
-    return function(display) return tostring(tonumber(display) * tonumber(factor)) end
+    return function(display)
+      local result = tostring(tonumber(display) * tonumber(factor))
+      return string.len(result) > 4 and display or result
+    end
   end
 
+  -- div
   local divisor = label:match("^/(%d+)$")
   if divisor then
     return function(display) return tostring(tonumber(display) // tonumber(divisor)) end
   end
 
+  -- octal (can overflow)
   if label == "oct" then
-    return function(display) return string.format("%o", tonumber(display)) end
+    return function(display)
+      local result = string.format("%o", tonumber(display))
+      return string.len(result) > 4 and display or result
+    end
   end
 
   if label == "bksp" then
@@ -52,10 +65,10 @@ local function parse_buttons(raw)
 end
 
 -- Every display reachable within PRESSES presses (breadth-first, so each display is expanded once).
-local function reachable(buttons)
+local function reachable(buttons, presses)
   local seen = { [START] = true }
   local current = { START }
-  for _ = 1, PRESSES do
+  for _ = 1, presses do
     local next = {}
     for _, display in ipairs(current) do
       for _, press in ipairs(buttons) do
@@ -66,6 +79,7 @@ local function reachable(buttons)
         end
       end
     end
+    if #next == 0 then break end
     current = next
   end
   return seen
@@ -73,14 +87,18 @@ end
 
 function M.part1(raw)
   local sum = 0
-  for display in pairs(reachable(parse_buttons(raw))) do
+  for display in pairs(reachable(parse_buttons(raw), 3)) do
     sum = sum + tonumber(display)
   end
   return sum
 end
 
 function M.part2(raw)
-  return 1
+  local sum = 0
+  for display in pairs(reachable(parse_buttons(raw), math.huge)) do
+    sum = sum + tonumber(display)
+  end
+  return sum
 end
 
 return M
