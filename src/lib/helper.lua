@@ -25,4 +25,11 @@ function M.product(list)
   return result
 end
 
+function M.add_edge(graph, a, b)
+  graph[a] = graph[a] or {}
+  graph[b] = graph[b] or {}
+  graph[a][b] = true
+  graph[b][a] = true
+end
+
 return M
